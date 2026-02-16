@@ -1,9 +1,10 @@
 package com.example.animecatalog.model;
 
 import com.google.gson.annotations.SerializedName;
-import java.io.Serializable;
+import java.io.Serializable; // 1. Импортируем Serializable
 import java.util.List;
 
+// 2. Реализуем интерфейс Serializable
 public class Anime implements Serializable {
     @SerializedName("id")
     private int id;
@@ -17,44 +18,55 @@ public class Anime implements Serializable {
     @SerializedName("imageUrl")
     private String imageUrl;
 
-    // --- ИСПРАВЛЕНО: Было "rating" ---
-    @SerializedName("score")
-    private double rating;
-
     @SerializedName("genres")
     private List<String> genres;
 
-    // --- ИСПРАВЛЕНО: Было "episodesCount" ---
     @SerializedName("episodes")
-    private int episodesCount;
+    private int episodes;
 
-    @SerializedName("type")
-    private String type;
+    @SerializedName("score")
+    private double score;
 
     @SerializedName("status")
     private String status;
 
-    // Конструктор, геттеры... (оставьте без изменений)
-    public Anime(int id, String title, String description, String imageUrl, double rating,
-                 List<String> genres, int episodesCount, String type, String status) {
+    @SerializedName("year")
+    private int year;
+
+    @SerializedName("type")
+    private String type;
+
+    @SerializedName("studio")
+    private String studio;
+
+    @SerializedName("rating")
+    private String rating;
+
+    public Anime(int id, String title, String description, String imageUrl, List<String> genres, int episodes, double score, String status, int year, String type, String studio, String rating) {
         this.id = id;
         this.title = title;
         this.description = description;
         this.imageUrl = imageUrl;
-        this.rating = rating;
         this.genres = genres;
-        this.episodesCount = episodesCount;
-        this.type = type;
+        this.episodes = episodes;
+        this.score = score;
         this.status = status;
+        this.year = year;
+        this.type = type;
+        this.studio = studio;
+        this.rating = rating;
     }
 
     public int getId() { return id; }
     public String getTitle() { return title; }
     public String getDescription() { return description; }
     public String getImageUrl() { return imageUrl; }
-    public double getRating() { return rating; }
     public List<String> getGenres() { return genres; }
-    public int getEpisodesCount() { return episodesCount; }
-    public String getType() { return type; }
+    public int getEpisodes() { return episodes; }
+    public double getScore() { return score; }
     public String getStatus() { return status; }
+    public int getYear() { return year; }
+    public String getType() { return type; }
+    public String getStudio() { return studio; }
+    public String getRating() { return rating; }
 }

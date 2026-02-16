@@ -10,11 +10,11 @@ import java.util.List;
 public interface WatchedAnimeDao {
     // Вставляем новое просмотренное аниме. Если ID уже есть, игнорируем
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    void insert(WatchedAnime watchedAnime);
+    void insert(com.example.animecatalog.db.WatchedAnime watchedAnime);
 
     // Получаем все просмотренные ID
     @Query("SELECT * FROM watched_anime")
-    List<WatchedAnime> getAllWatched();
+    List<com.example.animecatalog.db.WatchedAnime> getAllWatched();
 
     // Считаем количество просмотренных
     @Query("SELECT COUNT(*) FROM watched_anime")

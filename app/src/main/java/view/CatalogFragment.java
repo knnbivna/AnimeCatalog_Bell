@@ -1,17 +1,18 @@
 package com.example.animecatalog.view;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.SearchView; // --- ДОБАВИТЬ ---
+import android.widget.SearchView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.animecatalog.R;
-import com.example.animecatalog.TopAnimeAdapter; // --- ВАШ АДАПТЕР ---
+import com.example.animecatalog.TopAnimeAdapter;
 import com.example.animecatalog.model.Anime;
 import com.example.animecatalog.network.RetrofitClient;
 import java.util.ArrayList;
@@ -24,9 +25,7 @@ public class CatalogFragment extends Fragment {
 
     private RecyclerView recyclerView;
     private TopAnimeAdapter adapter;
-    private SearchView searchView; // --- ДОБАВИТЬ ---
-
-    // ВАЖНО: Храним полный список данных здесь
+    private SearchView searchView;
     private List<Anime> allAnimeList = new ArrayList<>();
 
     @Nullable
@@ -34,12 +33,17 @@ public class CatalogFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_catalog, container, false);
 
-        searchView = view.findViewById(R.id.searchView); // --- ID ИЗ ВАШЕГО XML ---
+        searchView = view.findViewById(R.id.searchView);
         recyclerView = view.findViewById(R.id.rvCatalog);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
+        // Инициализируем адаптер пустым списком
+        adapter = new TopAnimeAdapter(allAnimeList);
+        recyclerView.setAdapter(adapter);
+
+        // ВЫЗЫВАЕМ ЗАПРОС
         fetchData();
-        setupSearch(); // --- ИНИЦИАЛИЗАЦИЯ ПОИСКА ---
+        setupSearch();
 
         return view;
     }
@@ -49,17 +53,20 @@ public class CatalogFragment extends Fragment {
             @Override
             public void onResponse(Call<List<Anime>> call, Response<List<Anime>> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    allAnimeList = response.body(); // Сохраняем все данные
-                    adapter = new TopAnimeAdapter(allAnimeList);
-                    recyclerView.setAdapter(adapter);
+                    allAnimeList = response.body();
+                    // Обновляем список в адаптере
+                    adapter.updateList(allAnimeList);
+                } else {
+                    Log.e("CatalogFragment", "Response error: " + response.code());
                 }
             }
             @Override
-            public void onFailure(Call<List<Anime>> call, Throwable t) {}
+            public void onFailure(Call<List<Anime>> call, Throwable t) {
+                Log.e("CatalogFragment", "Error: " + t.getMessage());
+            }
         });
     }
 
-    // --- ЛОГИКА ПОИСКА ---
     private void setupSearch() {
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
@@ -69,7 +76,7 @@ public class CatalogFragment extends Fragment {
 
             @Override
             public boolean onQueryTextChange(String newText) {
-                filter(newText); // Вызываем фильтрацию при каждом изменении текста
+                filter(newText);
                 return true;
             }
         });
@@ -78,13 +85,10 @@ public class CatalogFragment extends Fragment {
     private void filter(String text) {
         List<Anime> filteredList = new ArrayList<>();
         for (Anime anime : allAnimeList) {
-            // Проверяем, содержит ли название введенный текст (без учета регистра)
             if (anime.getTitle().toLowerCase().contains(text.toLowerCase())) {
                 filteredList.add(anime);
             }
         }
-        // Обновляем адаптер новым отфильтрованным списком
-        adapter = new TopAnimeAdapter(filteredList);
-        recyclerView.setAdapter(adapter);
+        adapter.updateList(filteredList);
     }
 }

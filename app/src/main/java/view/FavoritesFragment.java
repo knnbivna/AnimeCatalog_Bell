@@ -12,10 +12,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.room.Room;
 import com.example.animecatalog.AppDatabase;
 import com.example.animecatalog.R;
-import com.example.animecatalog.adapter.FavoriteAdapter; // --- Создайте этот адаптер ---
+import com.example.animecatalog.adapter.FavoriteAdapter;
 import com.example.animecatalog.model.FavoriteAnime;
 import java.util.ArrayList;
-import java.util.List;
 
 public class FavoritesFragment extends Fragment {
 
@@ -29,19 +28,18 @@ public class FavoritesFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_favorites, container, false);
 
         // Инициализация UI
-        recyclerView = view.findViewById(R.id.rvFavorites); // --- Убедитесь, что ID есть в fragment_favorites.xml ---
+        recyclerView = view.findViewById(R.id.rvFavorites);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        // Инициализация адаптера (создайте класс FavoriteAdapter)
-        adapter = new FavoriteAdapter(new ArrayList<>());
+        // Инициализация базы данных (лучше вынести в Singleton, но так тоже работает)
+        db = Room.databaseBuilder(requireContext(), AppDatabase.class, "anime-db").build();
+
+        // !!! ИСПРАВЛЕНО: Передаем базу данных в конструктор адаптера
+        adapter = new FavoriteAdapter(new ArrayList<>(), db);
         recyclerView.setAdapter(adapter);
 
-        // Инициализация базы данных
-        db = Room.databaseBuilder(getContext(), AppDatabase.class, "anime-db").build();
-
-        // --- ВАЖНО: Подписка на данные (LiveData) ---
+        // Подписка на данные (LiveData)
         db.animeDao().getAllFavorites().observe(getViewLifecycleOwner(), favoriteAnimes -> {
-            // Этот код выполнится автоматически, когда база данных изменится!
             adapter.setAnimeList(favoriteAnimes);
         });
 

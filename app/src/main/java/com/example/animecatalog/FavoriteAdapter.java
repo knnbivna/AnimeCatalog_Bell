@@ -10,7 +10,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.room.Room;
 import com.bumptech.glide.Glide;
 import com.example.animecatalog.AppDatabase;
 import com.example.animecatalog.R;
@@ -20,9 +19,12 @@ import java.util.List;
 public class FavoriteAdapter extends RecyclerView.Adapter<FavoriteAdapter.ViewHolder> {
 
     private List<FavoriteAnime> favoriteAnimeList;
+    private final AppDatabase db; // Экземпляр базы данных
 
-    public FavoriteAdapter(List<FavoriteAnime> favoriteAnimeList) {
+    // !!! ИСПРАВЛЕНО: Конструктор теперь принимает БД
+    public FavoriteAdapter(List<FavoriteAnime> favoriteAnimeList, AppDatabase db) {
         this.favoriteAnimeList = favoriteAnimeList;
+        this.db = db;
     }
 
     public void setAnimeList(List<FavoriteAnime> animeList) {
@@ -33,7 +35,6 @@ public class FavoriteAdapter extends RecyclerView.Adapter<FavoriteAdapter.ViewHo
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        // Используем тот же макет элемента
         View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_top_anime, parent, false);
         return new ViewHolder(view);
     }
@@ -43,27 +44,24 @@ public class FavoriteAdapter extends RecyclerView.Adapter<FavoriteAdapter.ViewHo
         FavoriteAnime anime = favoriteAnimeList.get(position);
 
         holder.tvTitle.setText(anime.getTitle());
-        holder.tvRating.setText("Рейтинг: " + anime.getRating());
+        // Убедитесь, что это поле есть в модели FavoriteAnime
+        // holder.tvRating.setText("Рейтинг: " + anime.getRating());
 
         Glide.with(holder.itemView.getContext())
                 .load(anime.getImageUrl())
                 .into(holder.ivPoster);
 
-        // --- 1. УСТАНАВЛИВАЕМ ЖЁЛТУЮ ЗВЕЗДУ ---
+        // Устанавливаем иконку "Избранное"
         holder.btnFavorite.setImageResource(android.R.drawable.btn_star_big_on);
 
-        // --- 2. ЛОГИКА УДАЛЕНИЯ ПРИ НАЖАТИИ ---
+        // Логика удаления при нажатии
         holder.btnFavorite.setOnClickListener(v -> {
             new Thread(() -> {
-                AppDatabase db = Room.databaseBuilder(holder.itemView.getContext(),
-                        AppDatabase.class, "anime-db").build();
-
-                // Удаляем аниме из базы данных
+                // Удаляем аниме из базы данных, используя переданный экземпляр db
                 db.animeDao().delete(anime);
 
                 ((Activity) holder.itemView.getContext()).runOnUiThread(() -> {
                     Toast.makeText(holder.itemView.getContext(), "Удалено из избранного!", Toast.LENGTH_SHORT).show();
-                    // RecyclerView обновится автоматически благодаря LiveData во фрагменте
                 });
             }).start();
         });

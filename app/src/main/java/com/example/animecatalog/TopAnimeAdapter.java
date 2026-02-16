@@ -27,6 +27,13 @@ public class TopAnimeAdapter extends RecyclerView.Adapter<TopAnimeAdapter.ViewHo
         this.animeList = animeList;
     }
 
+    // --- ДОБАВЛЕННЫЙ МЕТОД ---
+    public void updateList(List<Anime> newList) {
+        this.animeList = newList;
+        notifyDataSetChanged();
+    }
+    // ------------------------
+
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -37,9 +44,8 @@ public class TopAnimeAdapter extends RecyclerView.Adapter<TopAnimeAdapter.ViewHo
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Anime anime = animeList.get(position);
-
         holder.tvTitle.setText(anime.getTitle());
-        holder.tvRating.setText("Рейтинг: " + anime.getRating());
+        holder.tvRating.setText("Оценка: " + anime.getScore());
 
         if (anime.getDescription() != null) {
             holder.tvDescription.setText(anime.getDescription());
@@ -51,11 +57,10 @@ public class TopAnimeAdapter extends RecyclerView.Adapter<TopAnimeAdapter.ViewHo
                 .load(anime.getImageUrl())
                 .into(holder.ivPoster);
 
-        // --- 1. ПРОВЕРКА СОСТОЯНИЯ ЗВЕЗДОЧКИ ПРИ ЗАГРУЗКЕ ---
+        // Логика избранного
         new Thread(() -> {
             AppDatabase db = Room.databaseBuilder(holder.itemView.getContext(),
                     AppDatabase.class, "anime-db").fallbackToDestructiveMigration().build();
-
             FavoriteAnime fav = db.animeDao().getFavoriteById(anime.getId());
 
             holder.itemView.post(() -> {
@@ -66,33 +71,24 @@ public class TopAnimeAdapter extends RecyclerView.Adapter<TopAnimeAdapter.ViewHo
                 }
             });
         }).start();
-        // ----------------------------------------------------
 
-        // --- 2. ЛОГИКА НАЖАТИЯ НА ЗВЕЗДОЧКУ (ПЕРЕКЛЮЧЕНИЕ) ---
         holder.btnFavorite.setOnClickListener(v -> {
             new Thread(() -> {
                 AppDatabase db = Room.databaseBuilder(holder.itemView.getContext(),
                         AppDatabase.class, "anime-db").fallbackToDestructiveMigration().build();
-
                 FavoriteAnime existingFav = db.animeDao().getFavoriteById(anime.getId());
 
                 if (existingFav == null) {
                     FavoriteAnime fav = new FavoriteAnime(
-                            anime.getId(),
-                            anime.getTitle(),
-                            anime.getImageUrl(),
-                            anime.getRating(),
-                            anime.getGenres()
+                            anime.getId(), anime.getTitle(), anime.getImageUrl(), anime.getScore(), anime.getGenres()
                     );
                     db.animeDao().insert(fav);
-
                     ((Activity) holder.itemView.getContext()).runOnUiThread(() -> {
                         holder.btnFavorite.setImageResource(android.R.drawable.btn_star_big_on);
                         Toast.makeText(holder.itemView.getContext(), "Добавлено!", Toast.LENGTH_SHORT).show();
                     });
                 } else {
                     db.animeDao().delete(existingFav);
-
                     ((Activity) holder.itemView.getContext()).runOnUiThread(() -> {
                         holder.btnFavorite.setImageResource(android.R.drawable.btn_star_big_off);
                         Toast.makeText(holder.itemView.getContext(), "Удалено!", Toast.LENGTH_SHORT).show();
@@ -100,23 +96,19 @@ public class TopAnimeAdapter extends RecyclerView.Adapter<TopAnimeAdapter.ViewHo
                 }
             }).start();
         });
-        // ----------------------------------------------------
 
-        // --- 3. ЛОГИКА НАЖАТИЯ НА ЭЛЕМЕНТ (ОТКРЫТИЕ ДЕТАЛЕЙ) ---
+        // Открытие деталей
         holder.itemView.setOnClickListener(v -> {
             AnimeDetailFragment fragment = new AnimeDetailFragment();
             Bundle args = new Bundle();
-            args.putSerializable("anime", anime); // ВАЖНО: Anime должен реализовывать Serializable
+            args.putSerializable("anime", anime);
             fragment.setArguments(args);
-
-            // Убедитесь, что ID контейнера (R.id.fragment_container) совпадает с вашим в MainActivity
             ((AppCompatActivity) holder.itemView.getContext()).getSupportFragmentManager()
                     .beginTransaction()
                     .replace(R.id.fragment_container, fragment)
                     .addToBackStack(null)
                     .commit();
         });
-        // ----------------------------------------------------
     }
 
     @Override
