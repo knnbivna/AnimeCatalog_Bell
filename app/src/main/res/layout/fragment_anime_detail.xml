@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/white">
+    android:background="@android:color/white"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -17,109 +17,109 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:src="@android:drawable/ic_menu_revert"
-            android:scaleType="centerInside"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Back button" />
+            android:layout_marginBottom="8dp"/>
 
         <ImageView
             android:id="@+id/ivDetailPoster"
             android:layout_width="match_parent"
-            android:layout_height="350dp"
+            android:layout_height="300dp"
             android:scaleType="centerCrop"
-            android:contentDescription="Poster" />
+            android:background="@android:color/darker_gray" />
 
         <TextView
             android:id="@+id/tvDetailTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="24sp"
+            android:textSize="22sp"
             android:textStyle="bold"
             android:textColor="@android:color/black"
-            android:layout_marginTop="16dp" />
+            android:layout_marginTop="12dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="8dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTrailer"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton.Icon"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="ТРЕЙЛЕР"
+                android:textSize="12sp"
+                android:layout_marginEnd="4dp"
+                app:icon="@android:drawable/ic_media_play" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnShare"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton.Icon"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="ПОДЕЛИТЬСЯ"
+                android:textSize="12sp"
+                android:layout_marginStart="4dp"
+                app:icon="@android:drawable/ic_menu_share" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tvDetailRating"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="18sp"
+            android:textSize="16sp"
             android:textColor="@android:color/holo_green_dark"
             android:textStyle="bold"
             android:layout_marginTop="8dp" />
 
         <TextView
-            android:id="@+id/tvDetailGenres"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:textColor="@android:color/darker_gray"
-            android:layout_marginTop="8dp" />
+            android:text="Ваша оценка:"
+            android:layout_marginTop="8dp"
+            android:textSize="14sp" />
 
-        <TextView
-            android:id="@+id/tvDetailYear"
+        <RatingBar
+            android:id="@+id/ratingBar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:textColor="@android:color/black"
-            android:layout_marginTop="4dp"
-            tools:text="Год: 2002" />
-
-        <TextView
-            android:id="@+id/tvDetailStudio"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:textColor="@android:color/black"
-            android:layout_marginTop="4dp"
-            tools:text="Студия: Pierrot" />
-
-        <TextView
-            android:id="@+id/tvDetailAgeRating"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:textColor="@android:color/black"
-            android:layout_marginTop="4dp"
-            tools:text="Возрастной рейтинг: PG-13" />
-        <TextView
-            android:id="@+id/tvDetailType"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:textColor="@android:color/black"
-            android:layout_marginTop="4dp" />
-
-        <TextView
-            android:id="@+id/tvDetailEpisodes"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:textColor="@android:color/black"
-            android:layout_marginTop="4dp" />
-
-        <TextView
-            android:id="@+id/tvDetailStatus"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:textColor="@android:color/black"
+            android:numStars="5"
+            android:stepSize="1.0"
+            android:isIndicator="false"
+            android:progressTint="#FBC02D"
             android:layout_marginTop="4dp" />
 
         <TextView
             android:id="@+id/tvDetailDescription"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textSize="15sp"
+            android:textColor="@android:color/black"
+            android:lineSpacingExtra="2dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAddToFavorites"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton.Icon"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:textSize="16sp"
-            android:lineSpacingExtra="4dp"
-            android:textColor="@android:color/black" />
+            android:text="Хочу посмотреть"
+            android:textColor="#FBC02D"
+            app:strokeColor="#FBC02D"
+            app:iconTint="#FBC02D"
+            app:icon="@android:drawable/btn_star_big_off" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnMarkAsWatched"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:layout_marginBottom="16dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="20dp"
             android:text="Отметить как просмотренное"
             app:icon="@android:drawable/ic_menu_agenda" />
+
     </LinearLayout>
 </ScrollView>

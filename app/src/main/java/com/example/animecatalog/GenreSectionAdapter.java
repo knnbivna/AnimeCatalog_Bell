@@ -12,10 +12,10 @@ import java.util.List;
 
 public class GenreSectionAdapter extends RecyclerView.Adapter<GenreSectionAdapter.ViewHolder> {
 
-    private List<GenreSection> genreSectionList;
+    private List<GenreSection> sections;
 
-    public GenreSectionAdapter(List<GenreSection> genreSectionList) {
-        this.genreSectionList = genreSectionList;
+    public GenreSectionAdapter(List<GenreSection> sections) {
+        this.sections = sections;
     }
 
     @NonNull
@@ -27,18 +27,22 @@ public class GenreSectionAdapter extends RecyclerView.Adapter<GenreSectionAdapte
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        GenreSection section = genreSectionList.get(position);
-        holder.tvGenreTitle.setText(section.getGenreName());
+        GenreSection section = sections.get(position);
 
-        // Инициализация горизонтального адаптера для списка аниме внутри раздела
-        HorizontalAnimeAdapter horizontalAdapter = new HorizontalAnimeAdapter(section.getAnimeList());
-        holder.rvHorizontalAnime.setLayoutManager(new LinearLayoutManager(holder.itemView.getContext(), LinearLayoutManager.HORIZONTAL, false));
-        holder.rvHorizontalAnime.setAdapter(horizontalAdapter);
+        // Отображаем название жанра с количеством
+        holder.tvGenreTitle.setText(section.getGenreName() + " (" + section.getAnimeList().size() + ")");
+
+        // Устанавливаем горизонтальный адаптер
+        HorizontalAnimeAdapter animeAdapter = new HorizontalAnimeAdapter(section.getAnimeList());
+        holder.rvHorizontalAnime.setAdapter(animeAdapter);
+        holder.rvHorizontalAnime.setLayoutManager(
+                new LinearLayoutManager(holder.itemView.getContext(), LinearLayoutManager.HORIZONTAL, false)
+        );
     }
 
     @Override
     public int getItemCount() {
-        return genreSectionList.size();
+        return sections != null ? sections.size() : 0;
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {

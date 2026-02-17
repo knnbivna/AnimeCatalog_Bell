@@ -3,13 +3,16 @@ package com.example.animecatalog.db;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
-// Таблица будет называться "watched_anime"
 @Entity(tableName = "watched_anime")
 public class WatchedAnime {
     @PrimaryKey
-    public int animeId; // ID аниме из API
+    public int animeId;
+    public String title;
+    public String imageUrl;
 
-    public WatchedAnime(int animeId) {
+    public WatchedAnime(int animeId, String title, String imageUrl) {
         this.animeId = animeId;
+        this.title = title;
+        this.imageUrl = imageUrl;
     }
 }

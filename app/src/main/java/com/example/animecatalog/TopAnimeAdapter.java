@@ -27,12 +27,10 @@ public class TopAnimeAdapter extends RecyclerView.Adapter<TopAnimeAdapter.ViewHo
         this.animeList = animeList;
     }
 
-    // --- ДОБАВЛЕННЫЙ МЕТОД ---
     public void updateList(List<Anime> newList) {
         this.animeList = newList;
         notifyDataSetChanged();
     }
-    // ------------------------
 
     @NonNull
     @Override
@@ -53,11 +51,18 @@ public class TopAnimeAdapter extends RecyclerView.Adapter<TopAnimeAdapter.ViewHo
             holder.tvDescription.setText("Нет описания");
         }
 
+        String imageUrl = anime.getImageUrl();
+        if (anime.getTitle() != null && anime.getTitle().equalsIgnoreCase("Токийский гуль")) {
+            imageUrl = "https://shiki.one/system/user_images_h/original/ee20eaeb22accf04c0e74af5/7a0753f297ae503abaabc1ab392fcd735118739cc2c7324f4e8c180e0639b319.jpg";
+        }
+
         Glide.with(holder.itemView.getContext())
-                .load(anime.getImageUrl())
+                .load(imageUrl)
+                .centerCrop()
+                .placeholder(android.R.drawable.ic_menu_gallery)
+                .error(android.R.drawable.stat_notify_error)
                 .into(holder.ivPoster);
 
-        // Логика избранного
         new Thread(() -> {
             AppDatabase db = Room.databaseBuilder(holder.itemView.getContext(),
                     AppDatabase.class, "anime-db").fallbackToDestructiveMigration().build();
@@ -79,8 +84,14 @@ public class TopAnimeAdapter extends RecyclerView.Adapter<TopAnimeAdapter.ViewHo
                 FavoriteAnime existingFav = db.animeDao().getFavoriteById(anime.getId());
 
                 if (existingFav == null) {
+                    // !!! ИСПРАВЛЕНО: Добавлен 6-й аргумент (0.0f) — начальная оценка пользователя
                     FavoriteAnime fav = new FavoriteAnime(
-                            anime.getId(), anime.getTitle(), anime.getImageUrl(), anime.getScore(), anime.getGenres()
+                            anime.getId(),
+                            anime.getTitle(),
+                            anime.getImageUrl(),
+                            anime.getScore(),
+                            anime.getGenres(),
+                            0.0f
                     );
                     db.animeDao().insert(fav);
                     ((Activity) holder.itemView.getContext()).runOnUiThread(() -> {
@@ -97,7 +108,6 @@ public class TopAnimeAdapter extends RecyclerView.Adapter<TopAnimeAdapter.ViewHo
             }).start();
         });
 
-        // Открытие деталей
         holder.itemView.setOnClickListener(v -> {
             AnimeDetailFragment fragment = new AnimeDetailFragment();
             Bundle args = new Bundle();
@@ -113,7 +123,7 @@ public class TopAnimeAdapter extends RecyclerView.Adapter<TopAnimeAdapter.ViewHo
 
     @Override
     public int getItemCount() {
-        return animeList.size();
+        return animeList != null ? animeList.size() : 0;
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {

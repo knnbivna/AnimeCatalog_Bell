@@ -1,11 +1,14 @@
 package com.example.animecatalog.view;
 
+import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageButton;
-import android.widget.ImageView;
+import android.widget.RatingBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
@@ -17,6 +20,7 @@ import com.example.animecatalog.AppDatabase;
 import com.example.animecatalog.R;
 import com.example.animecatalog.db.WatchedAnime;
 import com.example.animecatalog.model.Anime;
+import com.example.animecatalog.model.FavoriteAnime;
 import com.google.android.material.button.MaterialButton;
 
 public class AnimeDetailFragment extends Fragment {
@@ -30,8 +34,7 @@ public class AnimeDetailFragment extends Fragment {
         if (getArguments() != null) {
             anime = (Anime) getArguments().getSerializable("anime");
         }
-
-        // Инициализация БД
+        // Инициализация базы данных
         db = Room.databaseBuilder(requireContext(), AppDatabase.class, "anime-db")
                 .allowMainThreadQueries()
                 .fallbackToDestructiveMigration()
@@ -43,68 +46,102 @@ public class AnimeDetailFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_anime_detail, container, false);
 
-        // Кнопка назад
-        ImageButton btnBack = view.findViewById(R.id.btnBack);
-        if (btnBack != null) {
-            btnBack.setOnClickListener(v -> {
-                if (getActivity() != null) {
-                    getActivity().getSupportFragmentManager().popBackStack();
-                }
-            });
-        }
+        if (anime == null) return view;
 
-        // Кнопка "Отметить как просмотренное"
+        // Инициализация элементов интерфейса
+        TextView title = view.findViewById(R.id.tvDetailTitle);
+        TextView desc = view.findViewById(R.id.tvDetailDescription);
+        RatingBar ratingBar = view.findViewById(R.id.ratingBar);
+        MaterialButton btnFav = view.findViewById(R.id.btnAddToFavorites);
         MaterialButton btnMarkAsWatched = view.findViewById(R.id.btnMarkAsWatched);
-        if (btnMarkAsWatched != null) {
-            btnMarkAsWatched.setOnClickListener(v -> markAsWatched());
+
+        title.setText(anime.getTitle());
+        desc.setText(anime.getDescription());
+
+        // 1. ЗАГРУЗКА ОЦЕНКИ ПОЛЬЗОВАТЕЛЯ
+        FavoriteAnime existing = db.animeDao().getFavoriteById(anime.getId());
+        if (existing != null) {
+            ratingBar.setRating(existing.getUserRating());
         }
 
-        if (anime != null) {
-            // Инициализация View
-            ImageView ivPoster = view.findViewById(R.id.ivDetailPoster);
-            TextView tvTitle = view.findViewById(R.id.tvDetailTitle);
-            TextView tvDescription = view.findViewById(R.id.tvDetailDescription);
-            TextView tvGenres = view.findViewById(R.id.tvDetailGenres);
-            TextView tvEpisodes = view.findViewById(R.id.tvDetailEpisodes);
-            TextView tvRating = view.findViewById(R.id.tvDetailRating);
-            TextView tvStatus = view.findViewById(R.id.tvDetailStatus);
-            TextView tvType = view.findViewById(R.id.tvDetailType);
-
-            // --- VIEW ---
-            TextView tvYear = view.findViewById(R.id.tvDetailYear);
-            TextView tvStudio = view.findViewById(R.id.tvDetailStudio);
-            TextView tvAgeRating = view.findViewById(R.id.tvDetailAgeRating);
-
-            // Заполнение данных
-            Glide.with(this).load(anime.getImageUrl()).into(ivPoster);
-            tvTitle.setText(anime.getTitle());
-            tvDescription.setText(anime.getDescription());
-
-            if (anime.getGenres() != null) {
-                tvGenres.setText("Жанры: " + android.text.TextUtils.join(", ", anime.getGenres()));
+        // 2. ЛОГИКА ОЦЕНКИ (ЗВЕЗДЫ)
+        ratingBar.setOnRatingBarChangeListener((bar, rating, fromUser) -> {
+            if (fromUser) {
+                FavoriteAnime fav = db.animeDao().getFavoriteById(anime.getId());
+                if (fav != null) {
+                    fav.setUserRating(rating);
+                    db.animeDao().insert(fav);
+                    Toast.makeText(getContext(), "Оценка сохранена!", Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(getContext(), "Сначала добавьте в избранное!", Toast.LENGTH_SHORT).show();
+                    bar.setRating(0);
+                }
             }
+        });
 
-            tvEpisodes.setText("Серий: " + anime.getEpisodes());
-            tvRating.setText("Оценка: " + anime.getScore());
-            tvStatus.setText("Статус: " + anime.getStatus());
-            tvType.setText("Тип: " + anime.getType());
+        // 3. КНОПКА "ХОЧУ ПОСМОТРЕТЬ" (ИЗБРАННОЕ)
+        updateFavUI(btnFav);
+        btnFav.setOnClickListener(v -> {
+            FavoriteAnime current = db.animeDao().getFavoriteById(anime.getId());
+            if (current == null) {
+                db.animeDao().insert(new FavoriteAnime(
+                        anime.getId(), anime.getTitle(), anime.getImageUrl(),
+                        anime.getScore(), anime.getGenres(), 0.0f
+                ));
+            } else {
+                db.animeDao().delete(current);
+                ratingBar.setRating(0);
+            }
+            updateFavUI(btnFav);
+        });
 
-            // --- ЗАПОЛНЕНИЕ ПОЛЕЙ ---
-            if (tvYear != null) tvYear.setText("Год: " + anime.getYear());
-            if (tvStudio != null) tvStudio.setText("Студия: " + anime.getStudio());
+        // 4. КНОПКА "ОТМЕТИТЬ КАК ПРОСМОТРЕННОЕ"
+        // ИСПРАВЛЕНО: Теперь передаем все нужные аргументы в конструктор
+        btnMarkAsWatched.setOnClickListener(v -> {
+            new Thread(() -> {
+                // Создаем объект со всеми данными (ID, Название, Картинка)
+                WatchedAnime watched = new WatchedAnime(
+                        anime.getId(),
+                        anime.getTitle(),
+                        anime.getImageUrl()
+                );
 
-            // ИСПРАВЛЕНИЕ: Используем getRating() вместо getAgeRating()
-            if (tvAgeRating != null) tvAgeRating.setText("Рейтинг: " + anime.getRating());
-        }
+                // Сохраняем в базу данных
+                db.watchedAnimeDao().insert(watched);
 
+                if (getActivity() != null) {
+                    getActivity().runOnUiThread(() -> {
+                        Toast.makeText(getContext(), "Добавлено в просмотренные!", Toast.LENGTH_SHORT).show();
+                        // Меняем стиль кнопки на "выполнено"
+                        btnMarkAsWatched.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#4CAF50")));
+                        btnMarkAsWatched.setText("Просмотрено");
+                    });
+                }
+            }).start();
+        });
+
+        setupOtherButtons(view);
         return view;
     }
 
-    private void markAsWatched() {
-        if (anime != null) {
-            WatchedAnime watchedAnime = new WatchedAnime(anime.getId());
-            db.watchedAnimeDao().insert(watchedAnime);
-            Toast.makeText(getContext(), "Добавлено в просмотренное", Toast.LENGTH_SHORT).show();
-        }
+    private void updateFavUI(MaterialButton btn) {
+        FavoriteAnime fav = db.animeDao().getFavoriteById(anime.getId());
+        btn.setText(fav != null ? "В избранном" : "Хочу посмотреть");
+        btn.setIconResource(fav != null ? android.R.drawable.btn_star_big_on : android.R.drawable.btn_star_big_off);
+    }
+
+    private void setupOtherButtons(View view) {
+        // Кнопка трейлера
+        view.findViewById(R.id.btnTrailer).setOnClickListener(v ->
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=Трейлер " + anime.getTitle()))));
+
+        // Кнопка назад
+        view.findViewById(R.id.btnBack).setOnClickListener(v -> getParentFragmentManager().popBackStack());
+
+        // Загрузка постера аниме
+        Glide.with(this)
+                .load(anime.getImageUrl())
+                .centerCrop()
+                .into((android.widget.ImageView) view.findViewById(R.id.ivDetailPoster));
     }
 }

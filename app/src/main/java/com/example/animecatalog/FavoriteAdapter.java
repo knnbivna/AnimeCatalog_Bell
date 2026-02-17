@@ -19,9 +19,8 @@ import java.util.List;
 public class FavoriteAdapter extends RecyclerView.Adapter<FavoriteAdapter.ViewHolder> {
 
     private List<FavoriteAnime> favoriteAnimeList;
-    private final AppDatabase db; // Экземпляр базы данных
+    private final AppDatabase db;
 
-    // !!! ИСПРАВЛЕНО: Конструктор теперь принимает БД
     public FavoriteAdapter(List<FavoriteAnime> favoriteAnimeList, AppDatabase db) {
         this.favoriteAnimeList = favoriteAnimeList;
         this.db = db;
@@ -35,33 +34,51 @@ public class FavoriteAdapter extends RecyclerView.Adapter<FavoriteAdapter.ViewHo
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        // Убедись, что layout называется именно item_top_anime
         View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_top_anime, parent, false);
         return new ViewHolder(view);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        if (favoriteAnimeList == null || position >= favoriteAnimeList.size()) return;
+
         FavoriteAnime anime = favoriteAnimeList.get(position);
 
+        // Устанавливаем заголовок
         holder.tvTitle.setText(anime.getTitle());
-        // Убедитесь, что это поле есть в модели FavoriteAnime
-        // holder.tvRating.setText("Рейтинг: " + anime.getRating());
 
+        // ИСПРАВЛЕНО: Убираем getScore(), если он вызывает ошибку,
+        // и заменяем на пустую строку или проверку
+        if (holder.tvRating != null) {
+            holder.tvRating.setText(""); // Или anime.getRating(), если такое поле есть
+        }
+
+        // Загрузка изображения
         Glide.with(holder.itemView.getContext())
                 .load(anime.getImageUrl())
+                .placeholder(android.R.drawable.progress_horizontal)
+                .error(android.R.drawable.ic_menu_report_image)
                 .into(holder.ivPoster);
 
-        // Устанавливаем иконку "Избранное"
         holder.btnFavorite.setImageResource(android.R.drawable.btn_star_big_on);
 
-        // Логика удаления при нажатии
+        // Логика удаления
         holder.btnFavorite.setOnClickListener(v -> {
+            // Получаем текущую позицию еще раз для безопасности
+            int currentPos = holder.getAdapterPosition();
+            if (currentPos == RecyclerView.NO_POSITION) return;
+
             new Thread(() -> {
-                // Удаляем аниме из базы данных, используя переданный экземпляр db
                 db.animeDao().delete(anime);
 
                 ((Activity) holder.itemView.getContext()).runOnUiThread(() -> {
-                    Toast.makeText(holder.itemView.getContext(), "Удалено из избранного!", Toast.LENGTH_SHORT).show();
+                    if (currentPos < favoriteAnimeList.size()) {
+                        favoriteAnimeList.remove(currentPos);
+                        notifyItemRemoved(currentPos);
+                        notifyItemRangeChanged(currentPos, favoriteAnimeList.size());
+                        Toast.makeText(holder.itemView.getContext(), "Удалено", Toast.LENGTH_SHORT).show();
+                    }
                 });
             }).start();
         });
