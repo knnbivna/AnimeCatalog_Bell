@@ -6,26 +6,27 @@ import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
+
 import com.example.animecatalog.model.FavoriteAnime;
+
 import java.util.List;
 
 @Dao
 public interface AnimeDao {
 
-    // Получить список всех избранных для отображения в FavoritesFragment
+    // Получить все избранное
     @Query("SELECT * FROM favorite_anime")
     LiveData<List<FavoriteAnime>> getAllFavorites();
 
-    // Вставить аниме (если такое id уже есть, заменить новым)
+    // Вставить или обновить
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insert(FavoriteAnime anime);
 
-    // Удалить аниме
+    // Удалить
     @Delete
     void delete(FavoriteAnime anime);
 
-    // --- МЕТОД ДЛЯ ПРОВЕРКИ СОСТОЯНИЯ ЗВЕЗДОЧКИ ---
-    // Проверить, есть ли аниме с таким ID в базе избранного
+    // Получить по ID (для проверки)
     @Query("SELECT * FROM favorite_anime WHERE id = :id LIMIT 1")
     FavoriteAnime getFavoriteById(int id);
 }

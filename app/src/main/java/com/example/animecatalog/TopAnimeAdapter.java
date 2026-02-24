@@ -9,14 +9,16 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.room.Room;
+
 import com.bumptech.glide.Glide;
 import com.example.animecatalog.model.Anime;
 import com.example.animecatalog.model.FavoriteAnime;
-import com.example.animecatalog.view.AnimeDetailFragment;
+
 import java.util.List;
 
 public class TopAnimeAdapter extends RecyclerView.Adapter<TopAnimeAdapter.ViewHolder> {
@@ -84,7 +86,6 @@ public class TopAnimeAdapter extends RecyclerView.Adapter<TopAnimeAdapter.ViewHo
                 FavoriteAnime existingFav = db.animeDao().getFavoriteById(anime.getId());
 
                 if (existingFav == null) {
-                    // !!! ИСПРАВЛЕНО: Добавлен 6-й аргумент (0.0f) — начальная оценка пользователя
                     FavoriteAnime fav = new FavoriteAnime(
                             anime.getId(),
                             anime.getTitle(),
@@ -109,7 +110,8 @@ public class TopAnimeAdapter extends RecyclerView.Adapter<TopAnimeAdapter.ViewHo
         });
 
         holder.itemView.setOnClickListener(v -> {
-            AnimeDetailFragment fragment = new AnimeDetailFragment();
+            // 🔥 ИСПРАВЛЕНО: Используем правильный импорт AnimeDetailFragment
+            com.example.animecatalog.AnimeDetailFragment fragment = new com.example.animecatalog.AnimeDetailFragment();
             Bundle args = new Bundle();
             args.putSerializable("anime", anime);
             fragment.setArguments(args);
